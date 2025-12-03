@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breaking Bad Periodic Table</title>
+<link rel="stylesheet" href="../css/vendor.css">
+<link rel="stylesheet" href="../css/styles.css">
+<style>
+/* Periodic Table Grid */
+.periodic-grid {
+    display: grid;
+    grid-template-columns: repeat(18, 60px);
+    grid-auto-rows: 60px;
+    gap: 5px;
+    margin-top: 100px; /* space for fixed nav */
+}
+
+/* Element styles */
+.element {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    border-radius: 4px;
+    border: 2px solid #E8D44E;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-size: 14px;
+}
+.element:hover {
+    transform: scale(1.1);
+}
+
+/* Element types */
+.nonmetal { background-color: #3A7A48; color: #fff; }
+.noble-gas { background-color: #266352; color: #fff; }
+.alkali { background-color: #4A7A68; color: #fff; }
+.alkaline-earth { background-color: #5C8A72; color: #fff; }
+.metalloid { background-color: #7AAA87; color: #000; }
+.halogen { background-color: #88C070; color: #000; }
+.transition { background-color: #2F8A72; color: #fff; }
+.post-transition { background-color: #449977; color: #fff; }
+.lanthanide { background-color: #559988; color: #fff; }
+.actinide { background-color: #66AA99; color: #fff; }
+.heisenberg { border-color: #00FFFF; color: #00FFFF; box-shadow: 0 0 10px #00FFFF; }
+
+/* Popup */
+.overlay {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.7);
+    display:none;
+    z-index:900;
+}
+.popup {
+    position: fixed;
+    top:50%; left:50%;
+    transform: translate(-50%, -50%);
+    background:#1A1A1A; border:3px solid #E8D44E; border-radius:8px;
+    padding:20px; max-width:300px; text-align:center;
+    color:#F8F5E4; display:none; z-index:1000;
+}
+.popup h2 { margin-top:0; color:#E8D44E; }
+.popup button {
+    margin-top:10px; padding:6px 12px; border:none; border-radius:4px;
+    background-color:#3A7A48; color:#F8F5E4; cursor:pointer;
+}
+.popup button:hover { background-color:#E8D44E; color:#0A3A32; }
+</style>
+</head>
+<body>
+
+<header class="s-header" id="top">
+  <nav class="s-header__nav">
+      <ul class="s-header__menu-links">
+          <li><a href="../index.html">My Resume</a></li>
+          <li><a href="scratch.html">My Hobby</a></li>
+          <li><a href="tableau.html">Data Viz</a></li>
+      </ul>
+  </nav>
+</header>
+
+<div class="periodic-grid" id="periodicGrid"></div>
+
+<div class="overlay" id="overlay"></div>
+<div class="popup" id="popup">
+  <h2 id="popupTitle">Element</h2>
+  <p id="popupInfo">Info about element.</p>
+  <button onclick="closePopup()">Close</button>
+</div>
+
+<script>
+// Full 118 elements with types and grid positions (row, column)
+const elements = [
+{symbol:"H", name:"Hydrogen", type:"nonmetal", position:[1,1]},
+{symbol:"He", name:"Helium", type:"noble-gas", position:[1,18]},
+{symbol:"Li", name:"Lithium", type:"alkali", position:[2,1]},
+{symbol:"Be", name:"Beryllium", type:"alkaline-earth", position:[2,2]},
+{symbol:"B", name:"Boron", type:"metalloid", position:[2,13]},
+{symbol:"C", name:"Carbon", type:"nonmetal", position:[2,14]},
+{symbol:"N", name:"Nitrogen", type:"nonmetal", position:[2,15]},
+{symbol:"O", name:"Oxygen", type:"nonmetal", position:[2,16]},
+{symbol:"F", name:"Fluorine", type:"halogen", position:[2,17]},
+{symbol:"Ne", name:"Neon", type:"noble-gas", position:[2,18]},
+{symbol:"Na", name:"Sodium", type:"alkali", position:[3,1]},
+{symbol:"Mg", name:"Magnesium", type:"alkaline-earth", position:[3,2]},
+{symbol:"Al", name:"Aluminium", type:"post-transition", position:[3,13]},
+{symbol:"Si", name:"Silicon", type:"metalloid", position:[3,14]},
+{symbol:"P", name:"Phosphorus", type:"nonmetal", position:[3,15]},
+{symbol:"S", name:"Sulfur", type:"nonmetal", position:[3,16]},
+{symbol:"Cl", name:"Chlorine", type:"halogen", position:[3,17]},
+{symbol:"Ar", name:"Argon", type:"noble-gas", position:[3,18]},
+{symbol:"K", name:"Potassium", type:"alkali", position:[4,1]},
+{symbol:"Ca", name:"Calcium", type:"alkaline-earth", position:[4,2]},
+{symbol:"Sc", name:"Scandium", type:"transition", position:[4,3]},
+{symbol:"Ti", name:"Titanium", type:"transition", position:[4,4]},
+{symbol:"V", name:"Vanadium", type:"transition", position:[4,5]},
+{symbol:"Cr", name:"Chromium", type:"transition", position:[4,6]},
+{symbol:"Mn", name:"Manganese", type:"transition", position:[4,7]},
+{symbol:"Fe", name:"Iron", type:"transition", position:[4,8]},
+{symbol:"Co", name:"Cobalt", type:"transition", position:[4,9]},
+{symbol:"Ni", name:"Nickel", type:"transition", position:[4,10]},
+{symbol:"Cu", name:"Copper", type:"transition", position:[4,11]},
+{symbol:"Zn", name:"Zinc", type:"transition", position:[4,12]},
+{symbol:"Ga", name:"Gallium", type:"post-transition", position:[4,13]},
+{symbol:"Ge", name:"Germanium", type:"metalloid", position:[4,14]},
+{symbol:"As", name:"Arsenic", type:"metalloid", position:[4,15]},
+{symbol:"Se", name:"Selenium", type:"nonmetal", position:[4,16]},
+{symbol:"Br", name:"Bromine", type:"halogen", heisenberg:true, position:[4,17]},
+{symbol:"Kr", name:"Krypton", type:"noble-gas", position:[4,18]},
+// Row 5
+{symbol:"Rb", name:"Rubidium", type:"alkali", position:[5,1]},
+{symbol:"Sr", name:"Strontium", type:"alkaline-earth", position:[5,2]},
+{symbol:"Y", name:"Yttrium", type:"transition", position:[5,3]},
+{symbol:"Zr", name:"Zirconium", type:"transition", position:[5,4]},
+{symbol:"Nb", name:"Niobium", type:"transition", position:[5,5]},
+{symbol:"Mo", name:"Molybdenum", type:"transition", position:[5,6]},
+{symbol:"Tc", name:"Technetium", type:"transition", position:[5,7]},
+{symbol:"Ru", name:"Ruthenium", type:"transition", position:[5,8]},
+{symbol:"Rh", name:"Rhodium", type:"transition", position:[5,9]},
+{symbol:"Pd", name:"Palladium", type:"transition", position:[5,10]},
+{symbol:"Ag", name:"Silver", type:"transition", position:[5,11]},
+{symbol:"Cd", name:"Cadmium", type:"transition", position:[5,12]},
+{symbol:"In", name:"Indium", type:"post-transition", position:[5,13]},
+{symbol:"Sn", name:"Tin", type:"post-transition", position:[5,14]},
+{symbol:"Sb", name:"Antimony", type:"post-transition", position:[5,15]},
+{symbol:"Te", name:"Tellurium", type:"metalloid", position:[5,16]},
+{symbol:"I", name:"Iodine", type:"halogen", position:[5,17]},
+{symbol:"Xe", name:"Xenon", type:"noble-gas", position:[5,18]},
+// Row 6
+{symbol:"Cs", name:"Cesium", type:"alkali", position:[6,1]},
+{symbol:"Ba", name:"Barium", type:"alkaline-earth", heisenberg:true, position:[6,2]},
+{symbol:"La", name:"Lanthanum", type:"lanthanide", position:[9,4]}, // starts lanthanides
+{symbol:"Hf", name:"Hafnium", type:"transition", position:[6,4]},
+{symbol:"Ta", name:"Tantalum", type:"transition", position:[6,5]},
+{symbol:"W", name:"Tungsten", type:"transition", position:[6,6]},
+{symbol:"Re", name:"Rhenium", type:"transition", position:[6,7]},
+{symbol:"Os", name:"Osmium", type:"transition", position:[6,8]},
+{symbol:"Ir", name:"Iridium", type:"transition", position:[6,9]},
+{symbol:"Pt", name:"Platinum", type:"transition", position:[6,10]},
+{symbol:"Au", name:"Gold", type:"transition", position:[6,11]},
+{symbol:"Hg", name:"Mercury", type:"transition", position:[6,12]},
+{symbol:"Tl", name:"Thallium", type:"post-transition", position:[6,13]},
+{symbol:"Pb", name:"Lead", type:"post-transition", position:[6,14]},
+{symbol:"Bi", name:"Bismuth", type:"post-transition", position:[6,15]},
+{symbol:"Po", name:"Polonium", type:"metalloid", position:[6,16]},
+{symbol:"At", name:"Astatine", type:"halogen", position:[6,17]},
+{symbol:"Rn", name:"Radon", type:"noble-gas", position:[6,18]},
+// Row 7
+{symbol:"Fr", name:"Francium", type:"alkali", position:[7,1]},
+{symbol:"Ra", name:"Radium", type:"alkaline-earth", position:[7,2]},
+{symbol:"Ac", name:"Actinium", type:"actinide", position:[10,4]}, // starts actinides
+{symbol:"Rf", name:"Rutherfordium", type:"transition", position:[7,4]},
+{symbol:"Db", name:"Dubnium", type:"transition", position:[7,5]},
+{symbol:"Sg", name:"Seaborgium", type:"transition", position:[7,6]},
+{symbol:"Bh", name:"Bohrium", type:"transition", position:[7,7]},
+{symbol:"Hs", name:"Hassium", type:"transition", position:[7,8]},
+{symbol:"Mt", name:"Meitnerium", type:"transition", position:[7,9]},
+{symbol:"Ds", name:"Darmstadtium", type:"transition", position:[7,10]},
+{symbol:"Rg", name:"Roentgenium", type:"transition", position:[7,11]},
+{symbol:"Cn", name:"Copernicium", type:"transition", position:[7,12]},
+{symbol:"Fl", name:"Flerovium", type:"post-transition", position:[7,13]},
+{symbol:"Lv", name:"Livermorium", type:"post-transition", position:[7,14]},
+{symbol:"Ts", name:"Tennessine", type:"halogen", position:[7,17]},
+{symbol:"Og", name:"Oganesson", type:"noble-gas", position:[7,18]},
+// Lanthanides 57-71
+{symbol:"Ce", name:"Cerium", type:"lanthanide", position:[9,5]},
+{symbol:"Pr", name:"Praseodymium", type:"lanthanide", position:[9,6]},
+{symbol:"Nd", name:"Neodymium", type:"lanthanide", position:[9,7]},
+{symbol:"Pm", name:"Promethium", type:"lanthanide", position:[9,8]},
+{symbol:"Sm", name:"Samarium", type:"lanthanide", position:[9,9]},
+{symbol:"Eu", name:"Europium", type:"lanthanide", position:[9,10]},
+{symbol:"Gd", name:"Gadolinium", type:"lanthanide", position:[9,11]},
+{symbol:"Tb", name:"Terbium", type:"lanthanide", position:[9,12]},
+{symbol:"Dy", name:"Dysprosium", type:"lanthanide", position:[9,13]},
+{symbol:"Ho", name:"Holmium", type:"lanthanide", position:[9,14]},
+{symbol:"Er", name:"Erbium", type:"lanthanide", position:[9,15]},
+{symbol:"Tm", name:"Thulium", type:"lanthanide", position:[9,16]},
+{symbol:"Yb", name:"Ytterbium", type:"lanthanide", position:[9,17]},
+{symbol:"Lu", name:"Lutetium", type:"lanthanide", position:[9,18]},
+// Actinides 89-103
+{symbol:"Th", name:"Thorium", type:"actinide", position:[10,5]},
+{symbol:"Pa", name:"Protactinium", type:"actinide", position:[10,6]},
+{symbol:"U", name:"Uranium", type:"actinide", position:[10,7]},
+{symbol:"Np", name:"Neptunium", type:"actinide", position:[10,8]},
+{symbol:"Pu", name:"Plutonium", type:"actinide", position:[10,9]},
+{symbol:"Am", name:"Americium", type:"actinide", position:[10,10]},
+{symbol:"Cm", name:"Curium", type:"actinide", position:[10,11]},
+{symbol:"Bk", name:"Berkelium", type:"actinide", position:[10,12]},
+{symbol:"Cf", name:"Californium", type:"actinide", position:[10,13]},
+{symbol:"Es", name:"Einsteinium", type:"actinide", position:[10,14]},
+{symbol:"Fm", name:"Fermium", type:"actinide", position:[10,15]},
+{symbol:"Md", name:"Mendelevium", type:"actinide", position:[10,16]},
+{symbol:"No", name:"Nobelium", type:"actinide", position:[10,17]},
+{symbol:"Lr", name:"Lawrencium", type:"actinide", position:[10,18]},
+];
+
+// Inject elements into the grid
+const grid = document.getElementById("periodicGrid");
+elements.forEach(el => {
+  const div = document.createElement("div");
+  div.classList.add("element");
+  div.classList.add(el.type);
+  if(el.heisenberg) div.classList.add("heisenberg");
+  div.textContent = el.symbol;
+  div.style.gridRow = el.position[0];
+  div.style.gridColumn = el.position[1];
+  div.onclick = () => showPopup(el);
+  grid.appendChild(div);
+});
+
+// Popup functions
+const popup = document.getElementById("popup");
+const overlay = document.getElementById("overlay");
+const popupTitle = document.getElementById("popupTitle");
+const popupInfo = document.getElementById("popupInfo");
+
+function showPopup(el) {
+  popupTitle.textContent = el.name + " (" + el.symbol + ")";
+  popupInfo.textContent = "Type: " + el.type.charAt(0).toUpperCase() + el.type.slice(1);
+  popup.style.display = "block";
+  overlay.style.display = "block";
+}
+
+function closePopup() {
+  popup.style.display = "none";
+  overlay.style.display = "none";
+}
+</script>
+
+</body>
+</html>
+
