@@ -3198,10 +3198,9 @@ td:last-child {
 		             0 8px 8px rgba(0, 0, 0, 0.03),
 		              16px 16px rgba(0, 0, 0, 0.03);
 	z-index         : 1000;
-	background-color: transparent;
+	background-color: rgb(34 35 34);
 	height          : var(--header-height);
 	width           : 100%;
-	position        : fixed;
 	top             : 0;
 	left            : 0;
 	padding: 0.5rem 2rem; /* optional padding */
