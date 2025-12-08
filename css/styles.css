@@ -2788,7 +2788,7 @@ td:last-child {
 
 .show-ctr .list-items__item-header {
 	display      : flex;
-	margin-bottom: var(--vspace-0_75);
+	margin-bewttom: var(--vspace-0_75);
 	align-items  : baseline;
 }
 
@@ -3188,7 +3188,7 @@ td:last-child {
  * ------------------------------------------------------------------- */
 .s-header {
 	--header-height: 80px;
-	--logo-width   : 9.6rem;
+	--logo-width   : 16rem;
 	--box-shadow   : 0 1px 1px rgba(0, 0, 0, 0.02),
 		             0 2px 2px rgba(0, 0, 0, 0.02),
 		             0 4px 4px rgba(0, 0, 0, 0.02),
@@ -3197,19 +3197,24 @@ td:last-child {
 		             0 4px 4px rgba(0, 0, 0, 0.03),
 		             0 8px 8px rgba(0, 0, 0, 0.03),
 		              16px 16px rgba(0, 0, 0, 0.03);
-	z-index         : 100;
+	z-index         : 1000;
 	background-color: transparent;
 	height          : var(--header-height);
 	width           : 100%;
-	position        : absolute;
-	top             : var(--vspace-0_75);
+	position        : fixed;
+	top             : 0;
 	left            : 0;
+	padding: 0.5rem 2rem; /* optional padding */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* optional shadow */
 }
 
 .s-header__inner {
 	height     : var(--header-height);
 	align-items: center;
-	padding    : 0 var(--gutter);
+	display: flex;               /* Flex layout */      
+    justify-content: flex-start; /* Logo left, nav right */
+    gap: 2rem;                   /* Space between logo and nav */
+    padding: 1rem 2rem;        
 }
 
 .s-header__block {
@@ -3221,10 +3226,17 @@ td:last-child {
  * ## logo
  * -------------------------------------------------------------------- */
 .s-header__logo {
-	z-index    : 3;
-	line-height: 1;
-	transform  : translate(0.3rem, -0.2em);
+    position: relative; /* move independently */
+    top: 0;             /* top of header */
+    left: 0;            /* left of header */
+    z-index: 1000;      /* above other elements */
+    transform: none;    /* remove previous offset */
+    height: auto;
+    width: auto;  
+	margin: 0;     /* adjust size */
+	flex: none;
 }
+
 
 .s-header__logo a {
 	display: block;
@@ -3235,35 +3247,39 @@ td:last-child {
 }
 
 .s-header__logo img {
-	width         : var(--logo-width);
 	margin        : 0;
 	vertical-align: bottom;
+	height: 60px;   /* Adjust size */
+    width: auto;
 }
 
 /* --------------------------------------------------------------------
  * ## main navigation
  * -------------------------------------------------------------------- */
 .s-header__nav {
-	margin-left    : var(--vspace-1);
+	margin: 0;
+	margin-left: auto;
+	padding: 0;
 	display        : flex;
 	flex           : 1 1 0%;
 	align-items    : center;
 	justify-content: space-between;
 	margin-bottom: 100x;
-	position: fixed;
 	top: 0;
 	left: 0;
 	width: 100%;
 	z-index: 1000;
+	gap: 2rem;
 
 }
 
 .s-header__menu-links {
 	list-style: none;
-	display   : inline-flex;
+	display   : flex;
 	flex-flow : row nowrap;
 	margin    : 0 4rem 0 0;
 	padding   : 0;
+	gap: 1.5rem;
 }
 
 .s-header__menu-links li {
@@ -3413,7 +3429,7 @@ td:last-child {
 		padding-left    : calc(var(--gutter) + 4.4vw);
 		padding-bottom  : 4.4rem;
 		margin          : 0;
-		position        : absolute;
+		position        : f;
 		top             : calc(var(--vspace-1_5) * -1);
 		left            : 0;
 	}
@@ -3509,7 +3525,7 @@ td:last-child {
  *
  * ------------------------------------------------------------------- */
 .s-pageheader {
-	padding-top     : var(--vspace-6);
+	/* padding-top     : var(--vspace-6); */
 	padding-bottom  : var(--vspace-3);
 	background-color: var(--color-2-dark);
 	text-align      : center;
@@ -3528,8 +3544,8 @@ td:last-child {
 }
 
 .s-pagecontent {
-	padding-top   : var(--vspace-4);
-	padding-bottom: var(--vspace-3);
+	padding-top   : var(--vspace-5);
+	padding-bottom: var(--vspace-5);
 }
 
 .s-pagecontent .pageintro {
@@ -3583,7 +3599,7 @@ td:last-child {
  *
  * ------------------------------------------------------------------- */
 .s-intro {
-	--content-padding-top   : max(20rem, 18vh);
+	/* --content-padding-top   : max(20rem, 18vh); */
 	--content-padding-bottom: 10.8rem;
 	--content-min-height    : calc(var(--vspace-1) * 27);
 	z-index                 : 2;
@@ -3603,7 +3619,7 @@ td:last-child {
 	align-items   : center;
 	height        : 100%;
 	color         : var(--color-3);
-	padding-top   : var(--content-padding-top);
+	padding-top   : 125px;
 	padding-bottom: var(--content-padding-bottom);
 	position      : relative;
 }
@@ -3650,7 +3666,8 @@ td:last-child {
 	grid-column : 12/-1;
 	grid-row    : span 2;
 	justify-self: end;
-	align-self  : center;
+	align-self  : start;
+	margin-top: 30px;
 }
 
 .s-intro__content-media-inner {
@@ -3659,7 +3676,7 @@ td:last-child {
 
 .s-intro__content-media img {
 	z-index       : 2;
-	width         : max(440px, 10vw);
+	width         : 400px;
 	margin        : 0;
 	-o-object-fit : cover;
 	object-fit    : cover;
@@ -3667,6 +3684,11 @@ td:last-child {
 	vertical-align: bottom;
 	box-shadow    : 0 60px 40px -40px rgba(0, 0, 0, 0.2);
 	position      : relative;
+	top: -30px;
+	left: -50px;
+	transform: translate(-150px, -50px);
+	margin-top: 30px;
+	display: block;
 }
 
 .s-intro__content-media .lines {
@@ -3954,7 +3976,7 @@ td:last-child {
  *
  * ------------------------------------------------------------------- */
 .s-about {
-	padding-top     : var(--vspace-6);
+	/* padding-top     : var(--vspace-6); */
 	padding-bottom  : var(--vspace-6);
 	background-color: var(--color-2-dark);
 	color           : var(--color-3);
@@ -4024,7 +4046,7 @@ td:last-child {
  *
  * ------------------------------------------------------------------- */
 .s-expertise {
-	padding-top   : var(--vspace-6);
+	/* padding-top   : var(--vspace-6); */
 	padding-bottom: var(--vspace-5);
 }
 
@@ -4050,7 +4072,7 @@ td:last-child {
  *
  * ------------------------------------------------------------------- */
 .s-clients {
-	padding-top     : var(--vspace-6);
+	/* padding-top     : var(--vspace-6); */
 	padding-bottom  : var(--vspace-4);
 	background-color: var(--color-3);
 }
@@ -4160,7 +4182,7 @@ td:last-child {
  *
  * ------------------------------------------------------------------- */
 .s-cta {
-	padding-top     : var(--vspace-4_5);
+	/* padding-top     : var(--vspace-4_5); */
 	padding-bottom  : var(--vspace-3_5);
 	background-color: var(--color-2-dark);
 	color           : var(--color-3);
@@ -4198,7 +4220,7 @@ td:last-child {
  *
  * ------------------------------------------------------------------- */
 .s-journal {
-	padding-top     : var(--vspace-6);
+	/* padding-top     : var(--vspace-6); */
 	padding-bottom  : var(--vspace-3);
 	background-color: #181818;
 	color           : rgba(255, 255, 255, 0.6);
@@ -4256,8 +4278,8 @@ td:last-child {
 .s-footer {
 	font-size       : calc(var(--text-size) * 0.95);
 	font-weight     : 300;
-	color           : rgba(255, 255, 255, 0.6);
-	background-color: #181818;
+	color           : #181818;
+	background-color: hsla(35, 87%, 96%, 1);;
 	padding-top     : var(--vspace-3);
 	padding-bottom  : var(--vspace-3);
 }
@@ -4334,35 +4356,45 @@ td:last-child {
 	color      : var(--color-1);
 }
 
+	.s-footer__about h3 {
+    color: #000000;   /* black */
+    font-weight: bold; /* bold text */
+}
+
+
+
 /* ------------------------------------------------------------------- 
  * ## copyright
  * ------------------------------------------------------------------- */
 .ss-copyright {
-	margin: 0 var(--vspace-2) 0 0;
+    margin: 0 var(--vspace-2) 0 0;
 }
 
 .ss-copyright a {
-	color: var(--color-gray-5);
+    color: hsla(35, 87%, 39%, 1);
+    text-decoration: none; /* removes underline */
 }
 
 .ss-copyright a:focus,
 .ss-copyright a:hover {
-	color: var(--color-1);
+    color: var(--color-1);
+    text-decoration: var(--color-link-hover)
 }
 
 .ss-copyright span {
-	display: inline-block;
+    display: inline-block;
 }
 
 .ss-copyright span::after {
-	content: "|";
-	display: inline-block;
-	padding: 0 0.8rem 0 1rem;
-	color  : rgba(255, 255, 255, 0.05);
+    content: " |"; /* optional separator */
+    display: inline-block;
+    margin-left: 4px;
 }
 
+/* Remove the separator for the last span */
 .ss-copyright span:last-child::after {
-	display: none;
+    content: "";
+    margin-left: 0;
 }
 
 /* ------------------------------------------------------------------- 
@@ -4772,6 +4804,32 @@ td:last-child {
 #clients .text-display-title {
     margin-top: 0.8em !important; /* adjust this value to match Education spacing */
 }
+.header-logo-img {
+    width: 200px;  /* fills the container */
+    height: auto;
+    display: block;
+	transform: scale(1.1);
+	transform-origin: center;
+	transition: transform 0.3s ease;
+}
+/* ===================================================
+   Consistent section spacing for index.html
+=================================================== */
 
+section.s-intro,
+section.s-education,
+section.s-clients,
+section.s-cta,
+section.s-journal {
+    padding-top: 6rem;      /* space above content */
+    padding-bottom: 6rem;   /* space below content */
+}
 
+/* Make section headers consistent */
+section h2.text-display-title,
+section h1.s-intro__content-title {
+    margin-top: 0;           /* remove extra top margin */
+    margin-bottom: 2rem;     /* consistent space below header */
+}
 
+/* Footer spacing to match sections */
